@@ -1,0 +1,64 @@
+这题很恶心的是离线处理，也就是这边的质数处理需要离线加前缀和来提前得知答案、
+
+for (int i = 2; i <= MAXN; i++) {
+        // 如果 cnt[i] 为 0，说明 i 是质数（因为它没有被之前的数筛过）
+        if (cnt[i] == 0) {
+            // 遍历 i 的所有倍数，给它们的质因数个数 +1
+            for (int j = i; j <= MAXN; j += i) {
+                cnt[j]++;
+            }
+        }
+    }
+其实是扫出质因数的倍数将他们的质因数个数加一
+
+
+
+
+
+
+for (int i = 2; i <= MAXN; i++) {
+        ans[i] = ans[i - 1] + cnt[i];
+    }
+然后要通过这个手段来统计前缀和，做到o1查找
+
+
+
+
+
+
+
+
+const int MAXN = 100005;
+int prime[MAXN];  // 存质数的仓库
+bool vis[MAXN];   // 标记数组：vis[x]=true 表示 x 是合数
+int cnt = 0;      // 只有多少个质数
+
+void euler_sieve(int n) {
+    // 1. 遍历每一个数 i
+    for (int i = 2; i <= n; i++) {
+        
+        // 如果 i 没被标记过，那 i 肯定是质数，入库！
+        if (!vis[i]) {
+            prime[cnt++] = i;
+        }
+
+        // 2. 用已经找到的质数 prime[j] 去筛掉合数
+        // 我们把 i 当作“倍数”，把 prime[j] 当作“最小质因子”
+        for (int j = 0; j < cnt; j++) {
+            
+            // 越界检查：如果筛的数超过 n 了，就不筛了
+            if (i * prime[j] > n) break;
+
+            // 【标记动作】：prime[j] 是最小质因子，i 是倍数
+            // 筛掉 i * prime[j]
+            vis[i * prime[j]] = true;
+
+            // 3. 【欧拉筛的灵魂】：关键的 break！
+            // 如果 i 能被 prime[j] 整除，说明 i 已经包含了 prime[j] 这个因子。
+            // 那么 i * prime[j+1] 这个合数，它的最小质因子也是 prime[j]，而不是 prime[j+1]。
+            // 所以留给后面 i 更大的时候去筛，现在立刻停止！
+            if (i % prime[j] == 0) break; 
+        }
+    }
+}
+另附：欧拉筛完整版，需要尽可能背诵
